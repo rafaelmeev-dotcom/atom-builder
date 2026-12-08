@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATOM BUILDER — Laboratorium Virtual</title>
+<style>
+:root{--bg:#0b1024;--panel:#151e3b;--panel2:#1d294d;--blue:#63b3ff;--purple:#a78bfa;--text:#eef4ff;--muted:#aebbd8;--pink:#ff7eaa;--green:#65e6bd}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0%,#202d5b 0,#0b1024 55%);font-family:Arial,Helvetica,sans-serif;color:var(--text);min-height:100vh;padding:22px}
+.app{max-width:1100px;margin:auto}
+header{text-align:center;margin-bottom:22px}
+.kicker{letter-spacing:3px;color:var(--blue);font-size:12px;font-weight:bold}
+h1{margin:8px 0;font-size:clamp(28px,5vw,44px);letter-spacing:1px}
+header p{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+.panel{background:linear-gradient(145deg,rgba(25,36,72,.96),rgba(16,24,49,.96));border:1px solid #34436f;border-radius:18px;padding:20px;box-shadow:0 12px 35px #0005}
+.panel h2{font-size:18px;margin:0 0 16px}
+.atom-stage{min-height:350px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border-radius:14px;background:radial-gradient(circle,#1a2b56 0,#101a38 55%,#0c142d 100%)}
+svg{width:min(100%,390px);height:auto;overflow:visible}
+.orbit{fill:none;stroke:#6e8dc8;stroke-width:1.5;opacity:.75}
+.proton{fill:#ff718f;stroke:#ffd0da;stroke-width:1}
+.neutron{fill:#9aa9c7;stroke:#e1e8fa;stroke-width:1}
+.electron{fill:#67c7ff;stroke:#d5f3ff;stroke-width:1.5;filter:drop-shadow(0 0 5px #54c7ff)}
+.particle-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.counter{background:#101a35;border:1px solid #34436f;border-radius:13px;padding:12px;text-align:center}
+.counter strong{display:block;font-size:27px;margin:4px 0}
+.counter small{color:var(--muted)}
+.controls{display:flex;justify-content:center;gap:7px;margin-top:9px}
+button{border:0;border-radius:9px;padding:9px 12px;background:#294578;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(1.18)}
+button:focus-visible{outline:3px solid white;outline-offset:2px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.minus{background:#394666}.plus{background:#285b96}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info{background:#101a35;border:1px solid #34436f;border-radius:12px;padding:13px}
+.info span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.info b{font-size:20px}
+.element{margin-top:13px;padding:16px;border-radius:13px;background:linear-gradient(110deg,#244b83,#513d86);display:flex;align-items:center;gap:15px}
+.symbol{font-size:42px;font-weight:bold;line-height:1}
+.element small{color:#dbe7ff}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.actions button{font-size:13px;padding:11px 13px}
+.primary{background:linear-gradient(90deg,#2876c5,#7654c7)}
+.note{margin-top:16px;padding:12px 14px;background:#111b36;border-left:3px solid var(--blue);border-radius:8px;color:var(--muted);font-size:12px;line-height:1.5}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+footer{text-align:center;color:#8190b4;font-size:11px;margin-top:18px}
+@media(max-width:760px){body{padding:13px}.layout{grid-template-columns:1fr}.atom-stage{min-height:290px}.panel{padding:15px}.particle-row{gap:6px}.counter{padding:9px 5px}.counter strong{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="kicker">ATOMIKA • MEDIA PEMBELAJARAN KIMIA SMA KELAS X</div>
+  <h1>⚛ ATOM BUILDER</h1>
+  <p>Laboratorium Virtual — Bangun atommu sendiri!</p>
+</header>
+<main class="layout">
+<section class="panel">
+  <h2>01 / Rakit Partikel Atom</h2>
+  <div class="atom-stage">
+    <svg id="atomSvg" viewBox="0 0 400 340" role="img" aria-label="Visualisasi model atom sederhana">
+      <g id="orbits"></g><g id="nucleus"></g><g id="electrons"></g>
+    </svg>
+  </div>
+  <div class="legend">
+    <span><i class="dot" style="background:#ff718f"></i>Proton (+)</span>
+    <span><i class="dot" style="background:#9aa9c7"></i>Neutron (0)</span>
+    <span><i class="dot" style="background:#67c7ff"></i>Elektron (−)</span>
+  </div>
+  <div class="particle-row">
+    <div class="counter">
+      <small>PROTON (+)</small><strong id="pCount">1</strong>
+      <div class="controls"><button class="minus" id="pMinus" aria-label="Kurangi proton">−</button><button class="plus" id="pPlus" aria-label="Tambah proton">+</button></div>
+    </div>
+    <div class="counter">
+      <small>NEUTRON (0)</small><strong id="nCount">0</strong>
+      <div class="controls"><button class="minus" id="nMinus" aria-label="Kurangi neutron">−</button><button class="plus" id="nPlus" aria-label="Tambah neutron">+</button></div>
+    </div>
+    <div class="counter">
+      <small>ELEKTRON (−)</small><strong id="eCount">1</strong>
+      <div class="controls"><button class="minus" id="eMinus" aria-label="Kurangi elektron">−</button><button class="plus" id="ePlus" aria-label="Tambah elektron">+</button></div>
+    </div>
+  </div>
+</section>
+<section class="panel">
+  <h2>02 / Hasil Eksperimen</h2>
+  <div class="element">
+    <div class="symbol" id="symbol">H</div>
+    <div><small>UNSUR YANG TERBENTUK</small><div id="elementName" style="font-size:21px;font-weight:bold">Hidrogen</div><small id="elementType">Atom netral</small></div>
+  </div>
+  <div class="info-grid" style="margin-top:13px">
+    <div class="info"><span>Nomor atom (Z)</span><b id="atomicNumber">1</b></div>
+    <div class="info"><span>Nomor massa (A)</span><b id="massNumber">1</b></div>
+    <div class="info"><span>Jumlah muatan</span><b id="charge">0</b></div>
+    <div class="info"><span>Konfigurasi kulit</span><b id="configuration">1</b></div>
+  </div>
+  <div class="note" id="explanation">Nomor atom sama dengan jumlah proton. Atom netral memiliki jumlah proton dan elektron yang sama.</div>
+  <div class="actions">
+    <button class="primary" id="neutralBtn">Jadikan Atom Netral</button>
+    <button id="resetBtn" class="minus">Reset Percobaan</button>
+  </div>
+  <div class="note">
+    <b>Petunjuk:</b> Gunakan tombol + dan − untuk mengubah jumlah partikel. Perhatikan bagaimana identitas unsur, nomor massa, konfigurasi kulit, dan muatan berubah.
+  </div>
+</section>
+</main>
+<footer>ATOMIKA • Model visual Bohr sederhana untuk pembelajaran. Tidak menunjukkan skala atau lintasan elektron yang sebenarnya.</footer>
+</div>
+<script>
+const elements=[
+["",""],["H","Hidrogen"],["He","Helium"],["Li","Litium"],["Be","Berilium"],["B","Boron"],["C","Karbon"],["N","Nitrogen"],["O","Oksigen"],["F","Fluorin"],["Ne","Neon"],["Na","Natrium"],["Mg","Magnesium"],["Al","Aluminium"],["Si","Silikon"],["P","Fosfor"],["S","Sulfur"],["Cl","Klorin"],["Ar","Argon"],["K","Kalium"],["Ca","Kalsium"]
+];
+let p=1,n=0,e=1;
+const $=id=>document.getElementById(id);
+function shellConfig(count){
+  let remaining=count, caps=[2,8,8,2], result=[];
+  for(const cap of caps){if(remaining<=0)break;let take=Math.min(cap,remaining);result.push(take);remaining-=take;}
+  return result.length?result.join(", "):"0";
+}
+function draw(){
+  const orbits=$("orbits"), nucleus=$("nucleus"), electrons=$("electrons");
+  orbits.innerHTML="";nucleus.innerHTML="";electrons.innerHTML="";
+  const cx=200,cy=170, radii=[55,88,121,151];
+  const conf=[2,8,8,2];let remaining=e;
+  conf.forEach((cap,idx)=>{
+    if(remaining<=0)return;
+    const count=Math.min(cap,remaining),r=radii[idx];
+    orbits.innerHTML+=`<circle class="orbit" cx="${cx}" cy="${cy}" r="${r}"/>`;
+    for(let j=0;j<count;j++){
+      const angle=(Math.PI*2*j/count)-Math.PI/2+(idx%2)*.18;
+      const x=cx+Math.cos(angle)*r,y=cy+Math.sin(angle)*r;
+      electrons.innerHTML+=`<circle class="electron" cx="${x}" cy="${y}" r="6"/>`;
+    }
+    remaining-=count;
+  });
+  // Keep the nucleus diagram readable even for larger counts.
+  const total=p+n, shown=Math.min(total,30);
+  for(let i=0;i<shown;i++){
+    const angle=i*2.399,rad= total<=1?0:Math.sqrt(i/Math.max(1,shown))*22;
+    const x=cx+Math.cos(angle)*rad,y=cy+Math.sin(angle)*rad;
+    const cls=i<p?"proton":"neutron";
+    nucleus.innerHTML+=`<circle class="${cls}" cx="${x}" cy="${y}" r="7"/>`;
+  }
+  $("pCount").textContent=p;$("nCount").textContent=n;$("eCount").textContent=e;
+  $("atomicNumber").textContent=p;$("massNumber").textContent=p+n;
+  const q=p-e;$("charge").textContent=q>0?"+"+q:q;
+  const el=elements[p]||["?","Unsur di luar cakupan"];
+  $("symbol").textContent=el[0];$("elementName").textContent=el[1];
+  $("elementType").textContent=q===0?"Atom netral":q>0?"Ion positif (kation)":"Ion negatif (anion)";
+  $("configuration").textContent=shellConfig(e);
+  $("explanation").textContent=`Z = ${p} (jumlah proton). A = ${p} + ${n} = ${p+n}. Muatan = ${p} − ${e} = ${q}. ${q===0?"Karena proton dan elektron sama banyak, atom bersifat netral.":q>0?"Proton lebih banyak daripada elektron sehingga ion bermuatan positif.":"Elektron lebih banyak daripada proton sehingga ion bermuatan negatif."}`;
+  $("pMinus").disabled=p<=1;$("pPlus").disabled=p>=20;
+  $("nMinus").disabled=n<=0;$("nPlus").disabled=n>=30;
+  $("eMinus").disabled=e<=0;$("ePlus").disabled=e>=20;
+}
+$("pMinus").onclick=()=>{if(p>1)p--;draw()};
+$("pPlus").onclick=()=>{if(p<20)p++;draw()};
+$("nMinus").onclick=()=>{if(n>0)n--;draw()};
+$("nPlus").onclick=()=>{if(n<30)n++;draw()};
+$("eMinus").onclick=()=>{if(e>0)e--;draw()};
+$("ePlus").onclick=()=>{if(e<20)e++;draw()};
+$("neutralBtn").onclick=()=>{e=p;draw()};
+$("resetBtn").onclick=()=>{p=1;n=0;e=1;draw()};
+draw();
+</script>
+</body>
+</html>
